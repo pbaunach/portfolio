@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- Local review page for the Orchard web loops (not published: _screen-mocks is skipped by Jekyll).
+     Each clip is a muted, looping, inline video that plays only while on screen. With reduced motion
+     turned on, it shows the poster (the finished state) and does not autoplay. Captions are placeholders. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orchard loops preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #05090f; color: #e8f0f7; font: 15px/1.5 system-ui, sans-serif; padding: 48px 32px 96px; }
+  h1 { font-size: 22px; font-weight: 700; }
+  .note { color: #8aa0b4; margin-top: 6px; }
+  .grid { display: grid; gap: 56px; margin-top: 40px; max-width: 1280px; margin-inline: auto; }
+  figure { margin: 0; }
+  .frame { border-radius: 14px; overflow: hidden; background: #08121d; box-shadow: 0 0 0 1px #1f3a4f, 0 30px 60px -30px rgba(0,0,0,.8); }
+  video { display: block; width: 100%; height: auto; }
+  figcaption { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; color: #c9d6e2; }
+  figcaption b { color: #fff; font-weight: 600; }
+  figcaption span { color: #5f7a90; white-space: nowrap; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 800px) { body { padding: 32px 16px 64px; } .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <h1>Orchard loops</h1>
+  <p class="note">Muted, looping, and playing only while on screen. Captions are placeholders.</p>
+
+  <div class="grid">
+    <figure>
+      <div class="frame"><video src="orchard-plan-3-roadmap.mp4" poster="orchard-plan-3-roadmap.jpg" muted loop playsinline preload="metadata"></video></div>
+      <figcaption><b>Orchie builds the roadmap in chat and in the plan at the same time</b><span>Orchard · Plan</span></figcaption>
+    </figure>
+
+    <figure>
+      <div class="frame"><video src="orchard-compare.mp4" poster="orchard-compare.jpg" muted loop playsinline preload="metadata"></video></div>
+      <figcaption><b>Line up 2 careers and Orchie weighs the tradeoffs</b><span>Orchard · Compare</span></figcaption>
+    </figure>
+
+    <div class="row">
+      <figure>
+        <div class="frame"><video src="orchard-plan-1-pathway.mp4" poster="orchard-plan-1-pathway.jpg" muted loop playsinline preload="metadata"></video></div>
+        <figcaption><b>Start with /plan and pick a route</b><span>Orchard · Plan</span></figcaption>
+      </figure>
+      <figure>
+        <div class="frame"><video src="orchard-plan-2-questions.mp4" poster="orchard-plan-2-questions.jpg" muted loop playsinline preload="metadata"></video></div>
+        <figcaption><b>Orchie asks what matters before it plans</b><span>Orchard · Plan</span></figcaption>
+      </figure>
+    </div>
+  </div>
+
+<script>
+  // Play while on screen, pause when off; leave reduced-motion visitors on the poster.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const videos = document.querySelectorAll('video');
+  if (!still) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause();
+    }), { threshold: 0.4 });
+    videos.forEach((v) => io.observe(v));
+  }
+</script>
+</body>
+</html>
