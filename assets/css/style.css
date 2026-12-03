@@ -4360,6 +4360,29 @@ a.project-card {
   box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.36), 0 18px 44px -10px rgba(14, 24, 84, 0.72);
 }
 
+/* T.E.L.B.Y.'s recording (the unlisted /trading-walkthrough/ page) is 16:9,
+   and its disc is the blue of the app's own logo tile. The video is the whole
+   page, and it records a dense desktop app, so it gets more width than the
+   960px the case-study heroes use: at 960 its small UI text drops to about
+   7px and smears. */
+.case-study-intro--csb-hero-trading .case-study-section-inner {
+  max-width: 1280px;
+}
+
+.case-study-intro--csb-hero .csb-hero-video--trading {
+  max-width: 1280px;
+}
+
+.case-study-intro--csb-hero .csb-hero-video--trading video {
+  aspect-ratio: 16 / 9;
+}
+
+.csb-hero-video--trading .csb-hero-video-play {
+  color: #fff;
+  background: linear-gradient(180deg, #5b8cff 0%, #2f62e8 100%);
+  box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.36), 0 18px 44px -10px rgba(14, 24, 84, 0.72);
+}
+
 /* A line under the walkthrough that says how it was made (silent, model waits
    sped up). Fills the video's width, on the dark hero band. */
 .case-study-intro--csb-hero .csb-hero-video-note {
@@ -4717,6 +4740,7 @@ a.project-card {
    hold on the #0b1220 hero band. */
 .case-study-intro--csb-hero-telby .csb-hero-accent { color: #6ea4ff; }   /* Telby's accent text blue */
 .case-study-intro--csb-hero-unbound .csb-hero-accent { color: #ede3c2; } /* dawn */
+.case-study-intro--csb-hero-trading .csb-hero-accent { color: #7aa5ff; } /* T.E.L.B.Y. logo blue */
 
 .csb-principle-title--telbyamber { color: #e8b34a; }  /* critic accent */
 .csb-principle-title--telbycobalt { color: #7b93ff; }
