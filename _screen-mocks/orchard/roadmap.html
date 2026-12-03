@@ -1,0 +1,651 @@
+<!doctype html>
+<!-- Orchard: Orchie builds a roadmap, animated. Rebuilt from Peter's 8 screenshots of the current product
+     (ref/plan-01.png to ref/plan-08.png, about 1990x1200). Content is the screenshots'; the token counter is
+     hidden and the avatar is a plain initial. The Orchie mascot and video thumbnails are cropped from
+     plan-01 into img/.
+     Storyboard (25.5s):
+       A  0.0  Desk, camera in on the composer while /plan @Content Marketing Manager is typed; send.
+       B  2.2  Orchie replies, the education pathway workspace opens; it scrolls through the routes and
+               back; the cursor selects Bootcamp, then Map my journey.
+       C  9.2  "What matters" questions; the camera goes in and follows the cursor through 9 answers;
+               Submit answers.
+       D 14.2  Orchie streams the roadmap in chat while the Action Plan builds in the workspace step by
+               step; the camera pushes in on the roadmap and pans down it, then pulls back.
+     Record: node _screen-mocks/orchard/record.mjs roadmap _screen-mocks/orchard/out/orchard-roadmap.mp4 1990 1200 30 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orchard roadmap (animated)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #08121d; --panel: #0c2235; --cell: #13293b; --line: #1f3a4f; --line2: #2a4559;
+    --text: #e8f0f7; --soft: #c9d6e2; --muted: #7f97ab; --dim: #5b7489;
+    --green: #3cd343; --cyan: #22b8e6; --cyan2: #33c2f0; --pink: #ff4fa3; --orange: #f29820;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1990px; height: 1200px; overflow: hidden; background: var(--page); }
+  body { font-family: "Noto Sans", system-ui, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+  .stage { position: absolute; left: 0; top: 0; width: 1990px; height: 1200px; transform-origin: 0 0; }
+  svg { flex: none; }
+  .abs { position: absolute; }
+  ul, ol { list-style: none; }
+
+  /* Top bar and sidebar */
+  .wordmark { position: absolute; left: 8px; top: 9px; width: 104px; }
+  .search { position: absolute; left: 723px; top: 5px; width: 447px; height: 37px; border: 1px solid var(--line); border-radius: 19px;
+    background: #0b1824; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; color: var(--dim); font-size: 14.5px; }
+  .search .kbd { margin-left: auto; display: flex; gap: 4px; }
+  .search .kbd span { font: 500 11px "Noto Sans Mono", monospace; color: #c9d6e2; border: 1px solid #2c4659; border-radius: 4px; padding: 1px 5px; background: #0f1f2d; }
+  .gear { position: absolute; left: 1916px; top: 14px; color: #dbe5ee; }
+  .avatar { position: absolute; left: 1950px; top: 8px; width: 32px; height: 32px; border-radius: 50%; background: #2fcf8a; color: #062a10;
+    font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+  .side { position: absolute; left: 6px; top: 68px; width: 240px; font-size: 14.5px; }
+  .side .item { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 7px; color: #e8f0f7; border-radius: 6px; margin-bottom: 4px; }
+  .side .item svg { color: var(--cyan); width: 14px; height: 14px; }
+  .side .active { background: #0c2a40; color: var(--cyan); }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 6px; height: 36px; padding: 3px; margin: 24px 0 14px; }
+  .seg span { flex: 1; display: grid; place-items: center; color: var(--dim); font-size: 14.5px; border-radius: 4px; font-weight: 500; }
+  .seg .on { background: #0d2538; color: var(--cyan); font-weight: 700; }
+  .side .label { font-size: 11px; letter-spacing: .06em; color: var(--muted); font-weight: 500; margin: 22px 7px 10px; }
+  .side .recents { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; margin: 24px 9px 6px 7px; }
+  .side .recent { height: 36px; display: flex; align-items: center; padding-left: 7px; color: #e8f0f7; }
+
+  /* Chat column */
+  .chat { position: absolute; left: 262px; top: 52px; width: 778px; height: 1160px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .thread { position: absolute; left: 18px; top: 0; width: 728px; font-size: 14px; line-height: 23.5px; color: var(--text); }
+  .mention { display: inline-block; color: var(--cyan); background: #0a3652; border: 1px solid #145a80; border-radius: 4px; padding: 0 5px; line-height: 22px; }
+  .cmdchip { display: inline-block; color: var(--green); background: #0f3a1f; border: 1px solid #1f6b33; border-radius: 4px; padding: 0 5px; line-height: 24px; }
+  .bubble { margin: 18px 0 0 auto; width: max-content; border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px; display: flex; gap: 4px; }
+  .bubble .cmdchip, .bubble .mention { font-size: 14.5px; line-height: 24px; }
+  .steps { margin-top: 28px; height: 18px; display: flex; align-items: center; gap: 7px; color: var(--dim); font-size: 12.5px; }
+  .msg { margin-top: 8px; }
+  .msg b { font-weight: 700; }
+  .taskcard { margin-top: 20px; height: 38px; border: 1px solid #1d6f93; border-radius: 19px; display: flex; align-items: center; gap: 10px; padding: 0 18px; color: var(--cyan); font-size: 14.5px; background: #0c2a3d; }
+  .taskcard.live { border: 2px solid var(--cyan2); }
+  .answered { height: 44px; border: 1px solid var(--line); background: #11273a; border-radius: 8px; display: flex; align-items: center; gap: 12px; padding: 0 16px; font-weight: 600; font-size: 14.5px; }
+  .answered .n { margin-left: auto; font-weight: 400; font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
+  .apcard { margin-top: 10px; height: 56px; border: 1px solid var(--line); background: #11273a; border-radius: 8px; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 13px; }
+  .apcard .tile { width: 34px; height: 34px; border-radius: 6px; background: #123c55; color: var(--cyan2); display: grid; place-items: center; }
+  .apcard small { display: block; font-size: 11.5px; letter-spacing: .03em; color: #c9d6e2; line-height: 16px; }
+  .apcard b { display: block; font-size: 14.5px; font-weight: 600; line-height: 20px; }
+  .apcard .open { margin-left: auto; font-size: 13px; display: flex; align-items: center; gap: 4px; }
+  .roadlist li { display: flex; gap: 5px; margin-bottom: 7px; }
+  .roadlist li .num { flex: none; }
+  .composer { position: absolute; left: 17px; top: 954px; width: 744px; height: 121px; border: 1px solid var(--line); border-radius: 12px; background: #0a1724; }
+  .composer.focus { border-color: var(--cyan2); }
+  .composer .ph { position: absolute; left: 17px; top: 16px; font-size: 14.5px; color: #4f687c; }
+  .composer .typed { position: absolute; left: 17px; top: 13px; display: flex; gap: 5px; align-items: center; font-size: 14.5px; }
+  .composer .typed span { border: 1px solid transparent; border-radius: 4px; padding: 0 5px; line-height: 24px; }
+  .composer .caret { width: 1.5px; height: 20px; background: #fff; }
+  .composer .clip { position: absolute; left: 18px; bottom: 16px; color: var(--muted); }
+  .composer .send { position: absolute; right: 13px; bottom: 13px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #1a4d63; color: #0b2433; }
+  .hint { position: absolute; left: 18px; top: 1083px; width: 744px; display: flex; justify-content: space-between; font-size: 12px; color: var(--soft); }
+  .hint kbd { font: 500 11px "Noto Sans Mono", monospace; border: 1px solid var(--line2); border-radius: 3px; padding: 0 4px; background: #0f1f2d; color: #e8f0f7; }
+  .ai { position: absolute; left: 0; top: 1124px; width: 778px; text-align: center; font-size: 12px; color: var(--soft); }
+
+  /* Desk */
+  .desk { position: absolute; left: 0; top: 0; width: 778px; height: 940px; }
+  .desk .mascot { position: absolute; left: 321px; top: 243px; width: 135px; }
+  .desk h2 { position: absolute; top: 391px; width: 100%; text-align: center; font-size: 24px; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+  .desk h2 span { color: var(--cyan2); }
+  .desk .intro { position: absolute; left: 164px; top: 437px; width: 450px; text-align: center; font-size: 14.5px; line-height: 23px; color: var(--text); }
+  .desk .intro b { font-weight: 700; }
+  .desk .pick { position: absolute; top: 525px; width: 100%; text-align: center; font-size: 10.5px; letter-spacing: .12em; color: var(--dim); font-weight: 700; }
+  .desk .grid { position: absolute; left: 150px; top: 554px; width: 478px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .desk .ex { height: 79px; border: 1px solid var(--line); background: #11273a; border-radius: 6px; display: flex; gap: 12px; padding: 14px 14px; }
+  .desk .ex .ic { width: 28px; height: 28px; border-radius: 6px; background: #123247; color: var(--cyan); display: grid; place-items: center; }
+  .desk .ex small { display: block; font-size: 10.5px; letter-spacing: .08em; color: var(--cyan); font-weight: 700; }
+  .desk .ex b { display: block; font-size: 13.5px; line-height: 18px; color: #fff; font-weight: 600; }
+
+  /* Workspace */
+  .ws { position: absolute; left: 1050px; top: 52px; width: 960px; height: 1160px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .tabs { position: absolute; left: 0; top: 0; width: 100%; height: 45px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding-left: 14px; font-size: 14.5px; }
+  .tabs .tb { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 5px; color: #e8f0f7; white-space: nowrap; }
+  .tabs .tb.on { background: #142c40; border: 1px solid #22425a; color: var(--cyan); }
+  .tabs .tb .x { color: var(--dim); font-size: 16px; margin-left: 8px; }
+  .tabs .plus { position: absolute; right: 30px; color: #e8f0f7; font-size: 20px; font-weight: 300; }
+  .wsbody { position: absolute; left: 0; top: 45px; width: 100%; height: 1115px; }
+  .pane { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
+  .scroller { position: absolute; left: 25px; top: 0; width: 877px; }
+  .foot { position: absolute; left: 0; top: 1041px; width: 940px; height: 62px; border-top: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; padding: 0 22px 0 25px; font-size: 14.5px; }
+  .foot .btn { margin-left: auto; height: 35px; padding: 0 14px; border: 1px solid var(--cyan2); border-radius: 4px; color: var(--cyan2); display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 500; }
+
+  /* Career panel */
+  .ccard { margin-top: 25px; border: 1px solid var(--line); background: #11273a; border-radius: 12px; padding: 24px 24px 24px 24px; position: relative; display: flex; gap: 17px; }
+  .av { border-radius: 50%; background: linear-gradient(140deg, #ff9a3c, #f2612b); color: #fff; font-weight: 600; display: grid; place-items: center; flex: none; }
+  .ccard .av { width: 48px; height: 48px; font-size: 15px; }
+  .eyebrow { font-size: 11px; letter-spacing: .14em; color: var(--muted); font-weight: 600; }
+  .serif { font-family: Bitter, Georgia, serif; font-weight: 700; letter-spacing: -.015em; }
+  .ccard h3 { font-size: 24px; color: #fff; margin: 3px 0 6px; }
+  .ccard p { font-size: 14.5px; line-height: 23.5px; color: var(--soft); width: 600px; }
+  .ccard .btns { display: flex; justify-content: flex-end; gap: 9px; margin-top: 12px; width: 732px; }
+  .ccard .btns span { height: 34px; border-radius: 4px; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 14.5px; font-weight: 500; }
+  .sec { font-size: 11px; letter-spacing: .14em; color: var(--muted); font-weight: 600; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 20px; }
+  .nums > div { padding: 0 20px; border-left: 1px solid var(--line); }
+  .nums > div:first-child { padding-left: 0; border-left: 0; }
+  .nums small { display: flex; align-items: center; gap: 7px; font-size: 10.5px; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+  .nums b { display: block; font-size: 20px; font-weight: 700; margin-top: 14px; color: #fff; white-space: nowrap; }
+  .nums b em { font-style: normal; font-size: 12px; color: var(--dim); font-weight: 400; }
+  .clips { display: flex; gap: 14px; margin-top: 16px; }
+  .clips img { height: 283px; display: block; }
+  .dayrow { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 42px; }
+  .hour { display: grid; grid-template-columns: 70px 1fr; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .hour i { font-style: normal; color: var(--cyan2); font-weight: 600; font-size: 14px; }
+  .hour b { font-size: 15px; font-weight: 700; display: block; }
+  .hour span { font-size: 13.5px; color: var(--dim); line-height: 20px; display: block; margin-top: 4px; }
+  .things li { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 21px; }
+  .things li::before { content: "\2713"; color: var(--green); }
+
+  /* Pathway */
+  .wsh { font-size: 26px; font-weight: 700; color: #fff; letter-spacing: -.01em; margin-top: 23px; line-height: 36px; }
+  .wsp { font-size: 14.5px; line-height: 23.5px; color: var(--text); margin-top: 6px; }
+  .take { margin-top: 24px; border: 1px dashed #8a2a5a; border-radius: 8px; background: var(--page); padding: 12px 16px 12px 16px; }
+  .take small { display: flex; align-items: center; gap: 7px; font-size: 11px; letter-spacing: .1em; font-weight: 700; color: var(--pink); }
+  .take p { font-size: 14px; line-height: 20px; margin-top: 5px; }
+  .routes { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; margin-top: 17px; align-items: stretch; }
+  .route { border: 1px solid var(--line); background: #11273a; border-radius: 10px; padding: 24px 24px 24px; display: flex; flex-direction: column; }
+  .route.sel { border-color: var(--cyan2); }
+  .route .hd { display: flex; justify-content: space-between; align-items: center; }
+  .route h4 { font-size: 21.5px; font-weight: 600; color: #fff; letter-spacing: -.01em; }
+  .tag { font-size: 11px; letter-spacing: .08em; font-weight: 700; color: var(--cyan2); background: #12364b; border-radius: 12px; padding: 3px 11px; }
+  .route .sub { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
+  .route .desc { font-size: 14.5px; line-height: 23px; margin-top: 11px; color: var(--text); padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .meta { display: flex; gap: 32px; margin-top: 14px; font-size: 10.5px; letter-spacing: .06em; color: var(--muted); }
+  .meta div b { display: block; font-size: 13px; letter-spacing: 0; color: #fff; font-weight: 500; margin-top: 4px; }
+  .meta .direct { color: var(--green); }
+  .dots { letter-spacing: 1px; font-size: 13px; }
+  .dots i { font-style: normal; color: #3f5568; }
+  .bul { margin-top: 12px; }
+  .bul li { display: flex; gap: 8px; font-size: 12px; line-height: 16px; margin-bottom: 6px; color: var(--text); }
+  .bul li.pro::before { content: "\2713"; color: var(--green); font-weight: 700; }
+  .bul li.con { color: var(--muted); }
+  .bul li.con::before { content: "\2014"; color: var(--dim); }
+  .route .pick { margin-top: auto; height: 44px; border: 1px solid #2b6f8c; border-radius: 4px; display: grid; place-items: center; font-weight: 600; font-size: 14.5px; color: #fff; }
+  .route .pick.on { border: 2px solid var(--cyan2); background: #16384d; color: var(--cyan2); display: flex; justify-content: center; gap: 8px; align-items: center; font-weight: 500; }
+  .other { font-size: 12.5px; color: var(--soft); margin: 26px 0 10px; }
+  .orow { height: 52px; border: 1px solid var(--line); background: #11273a; border-radius: 6px; display: flex; align-items: center; padding: 0 22px 0 35px; margin-bottom: 10px; font-size: 13px; color: var(--soft); gap: 14px; }
+  .orow b { font-size: 16px; color: #fff; font-weight: 700; margin-right: auto; }
+  .paid { background: #1d4d2a; color: var(--green); padding: 1px 6px; border-radius: 3px; font-size: 12.5px; }
+  .ind::before { content: "\2022"; color: var(--soft); margin-right: 4px; }
+  .dir { color: var(--green); } .dir::before { content: "\2022"; margin-right: 4px; }
+  .step { color: var(--cyan2); } .step::before { content: "\2022"; margin-right: 4px; }
+
+  /* Questions */
+  .q h5 { font-size: 15.5px; font-weight: 700; color: #fff; margin-top: 21px; }
+  .q .qs { font-size: 12px; color: var(--soft); margin-top: 4px; }
+  .q .qq { font-size: 14px; margin-top: 15px; color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px 8px; margin-top: 9px; width: 900px; }
+  .chip { height: 33px; border: 1px solid var(--line2); border-radius: 17px; padding: 0 12px; display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--text); }
+  .chip.oth { border-style: dashed; }
+  .chip.on { border-color: var(--cyan2); background: #123a51; }
+  .chip .ck { display: none; font-size: 12px; }
+  .chip.on .ck { display: inline; }
+
+  /* Plan */
+  .pcard { margin-top: 25px; border: 1px solid var(--line); background: #11273a; border-radius: 10px; padding: 28px 28px 22px; }
+  .phead { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 600; }
+  .phead .av { width: 20px; height: 20px; font-size: 8px; }
+  .draft { margin-left: 14px; height: 29px; border: 1px solid #c47a1a; background: #2a2010; color: var(--orange); border-radius: 15px; display: flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 13px; font-weight: 600; }
+  .draft::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+  .ptitle { font-size: 29px; color: #fff; margin-top: 8px; line-height: 38px; }
+  .bpill { display: inline-block; margin-top: 8px; background: var(--page); border: 1px solid var(--line); border-radius: 13px; padding: 2px 22px; font-size: 12.5px; }
+  .plab { font-size: 11px; letter-spacing: .14em; color: var(--muted); font-weight: 600; margin-top: 22px; display: flex; align-items: center; gap: 6px; }
+  .pdesc { font-size: 14.5px; line-height: 23px; margin-top: 10px; }
+  .dims { margin-top: 12px; }
+  .dim { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 14px; line-height: 20px; position: relative; }
+  .dim .k { flex: none; display: flex; align-items: center; gap: 12px; font-size: 10.5px; letter-spacing: .14em; color: var(--muted); font-weight: 600; }
+  .dim .k::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dc); }
+  .dim .star { position: absolute; right: -2px; top: 10px; color: var(--orange); }
+  .more { font-size: 12.5px; color: var(--dim); margin-top: 6px; }
+  .prog { height: 6px; border-radius: 3px; background: #2a3e4e; margin-top: 30px; }
+  .pfoot { font-size: 12px; color: var(--dim); margin-top: 11px; }
+  .rtabs { display: flex; gap: 0; margin-top: 36px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .rtabs span { padding: 0 12px 13px; color: var(--muted); }
+  .rtabs .on { color: #fff; font-weight: 700; border-bottom: 2px solid var(--cyan2); }
+  .addstep { margin-top: 24px; display: inline-flex; height: 36px; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid var(--cyan2); border-radius: 18px; color: var(--cyan2); font-size: 14.5px; font-weight: 500; }
+  .tsrow { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+  .tseg { display: flex; border: 1px solid var(--line); border-radius: 6px; padding: 2px; font-size: 12.5px; }
+  .tseg span { padding: 4px 11px; color: var(--muted); border-radius: 4px; }
+  .tseg .on { background: #1d3446; color: #fff; font-weight: 600; }
+  .wrapped { font-size: 12.5px; color: var(--dim); display: flex; align-items: center; gap: 7px; margin-right: 8px; }
+  .glab { font-size: 11px; letter-spacing: .14em; color: var(--muted); font-weight: 600; margin: 24px 0 14px; }
+  .glab i { font-style: normal; margin-left: 6px; }
+  .scard { height: 140px; border: 1px solid var(--line); background: #11273a; border-radius: 8px; margin-bottom: 12px; padding: 16px 26px 0 51px; position: relative; }
+  .scard .ring { position: absolute; left: 14px; top: 15px; width: 24px; height: 24px; border-radius: 50%; border: 2px dashed #5b7489; }
+  .scard b { display: block; font-size: 14px; font-weight: 600; color: #fff; line-height: 20px; }
+  .scard .d { font-size: 12px; color: var(--dim); line-height: 18px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scard .date { display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; border: 1px solid var(--line2); border-radius: 4px; padding: 0 6px; font-size: 12px; color: var(--soft); height: 21px; }
+  .scard .date svg { color: var(--orange); }
+  .scard .sub { display: flex; margin-top: 15px; width: max-content; border: 1px dashed #2c4a60; border-radius: 13px; height: 26px; font-size: 12.5px; color: var(--dim); }
+  .scard .sub span { display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+  .scard .sub span + span { border-left: 1px dashed #2c4a60; padding: 0 7px; }
+
+  .cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 50; transform-origin: 3px 2px; }
+  .ripple { position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--cyan2); z-index: 49; opacity: 0; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <img class="wordmark" src="img/wordmark-v2.png" alt="">
+  <div class="search">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    Search careers, videos, plans…
+    <div class="kbd"><span>Ctrl</span><span>K</span></div>
+  </div>
+  <svg class="gear" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  <div class="avatar">P</div>
+
+  <nav class="side">
+    <div class="item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>My Desk</div>
+    <div class="seg"><span class="on">Explore</span><span>Plan</span><span>Learn</span></div>
+    <div class="item"><span style="color:var(--muted);width:14px;text-align:center">+</span>New Exploration</div>
+    <div class="label">DISCOVER</div>
+    <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Growth Report</div>
+    <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>Journal</div>
+    <div class="label">BROWSE</div>
+    <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Careers</div>
+    <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>Colleges</div>
+    <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M8 6l2-3M14 6l2-3"/></svg>Day in the Life</div>
+    <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l6 3V8l6 3V4h6v17z"/></svg>Industries</div>
+    <div class="recents"><span>Recents</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+    <div class="recent">Career Planning Session</div>
+    <div class="recent">Career Fit Discussion</div>
+    <div class="recent">Career Planning Discussion</div>
+    <div class="recent">AI Engineer Career Fit</div>
+    <div class="recent">Career Path Exploration</div>
+    <div class="recent"><span style="color:var(--muted);margin-right:12px">···</span>More</div>
+  </nav>
+
+  <!-- Chat -->
+  <section class="chat">
+    <div class="desk" id="desk">
+      <img class="mascot" src="img/orchie-mascot.png" alt="">
+      <h2><span>Hi Peter</span>, welcome to your desk.</h2>
+      <p class="intro">Your desk is on the right: <b>pinned items, saved careers, plans, and more</b>. Open any of it to dig in, or kick off something new with me right here.</p>
+      <div class="pick">+ &nbsp;OR PICK UP WHERE YOU LEFT OFF</div>
+      <div class="grid">
+        <div class="ex"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><div><small>EXPLORE</small><b>Careers where I get to help people</b></div></div>
+        <div class="ex"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><div><small>EXPLORE</small><b>High-paying careers without a 4-year degree</b></div></div>
+        <div class="ex"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><div><small>EXPLORE</small><b>What can I do with a biology degree?</b></div></div>
+        <div class="ex"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><div><small>EXPLORE</small><b>Careers that fit how I like to spend my time</b></div></div>
+      </div>
+    </div>
+
+    <div class="thread" id="thread">
+      <div class="bubble" id="bubble"><span class="cmdchip">/plan</span><span class="mention">@Content Marketing Manager</span></div>
+      <div class="steps" id="steps"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>2 steps<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></div>
+      <p class="msg stream" id="msg1">Perfect! I can see you're interested in becoming a <span class="mention unit">@Content Marketing Manager</span>. Let me start building a plan by understanding which education pathway fits you best.</p>
+      <div class="taskcard live" id="card1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Choose your education pathway <span style="margin-left:6px">&rarr;</span></div>
+      <div class="answered" id="row1" style="margin-top:22px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>Choose your education pathway<span class="n">Answered 1 of 1 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div>
+      <div class="taskcard" id="card2" style="margin-top:34px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>What matters for your content marketing path? <span style="margin-left:6px">&rarr;</span></div>
+      <div class="answered" id="row2" style="margin-top:34px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>What matters for your content marketing path?<span class="n">Answered 5 of 5 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div>
+      <p class="msg stream" id="msg2" style="margin-top:18px">Excellent. I can see you're decided, want to focus on strategy and storytelling, and you need to keep working while you train. The main obstacles are building a portfolio to stand out in a competitive market, managing cost, and fitting it into a working schedule. Let me build a plan that addresses all of that.</p>
+      <div class="apcard" id="apcard"><span class="tile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10M11 8h6M11 12h6"/></svg></span><div><small>ACTION PLAN CREATED</small><b>Content Marketing Manager — bootcamp route</b></div><span class="open">Open <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      <p class="msg stream" id="msg3" style="margin-top:12px">I made a plan for becoming a <span class="mention unit">@Content Marketing Manager</span> through bootcamp certification.</p>
+      <p class="msg" id="msg3b" style="margin-top:16px">Here's your roadmap:</p>
+      <ol class="roadlist" id="road" style="margin-top:20px">
+        <li class="stream"><span class="num">1.</span><span><b>Research 3–5 content marketing certifications</b> — Gets you clear on cost and schedule before committing, so you can keep working without disruption.</span></li>
+        <li class="stream"><span class="num">2.</span><span><b>Enroll in a bootcamp or certification program</b> — Locks in your start date and keeps things affordable, hitting your budget constraint head-on.</span></li>
+        <li class="stream"><span class="num">3.</span><span><b>Create your first portfolio piece</b> — This is where you stand out. A blog post analyzing brand strategy or a case study shows employers you can think strategically, not just write.</span></li>
+        <li class="stream"><span class="num">4.</span><span><b>Complete your certification</b> — The credential signals you know the tools and frameworks; your portfolio proves you can use them.</span></li>
+        <li class="stream"><span class="num">5.</span><span><b>Build 2 more portfolio pieces</b> — Three strong pieces diversify what you can do (strategic analysis, how-tos, case studies). This directly addresses the competition challenge.</span></li>
+        <li class="stream"><span class="num">6.</span><span><b>Start networking and applying</b> — Entry-level content roles (coordinator, writer) are your first step to manager roles later. Building relationships in the community opens doors.</span></li>
+      </ol>
+      <p class="msg stream" id="msg4" style="margin-top:14px">I've opened it in your workspace. Want me to adjust the timeline, swap any steps, or change the focus?</p>
+    </div>
+
+    <div class="composer" id="composer">
+      <div class="ph" id="ph"></div>
+      <div class="typed" id="typed"><span id="tcmd"></span><span id="tmen"></span><i class="caret" id="caret"></i></div>
+      <svg class="clip" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>
+      <div class="send" id="send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+    </div>
+    <div class="hint" id="hint"><span>Press <kbd>@</kbd> to mention, <kbd>/</kbd> for commands</span><span><kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</span></div>
+    <div class="ai">AI-generated content may be inaccurate.</div>
+  </section>
+
+  <!-- Workspace -->
+  <section class="ws">
+    <div class="tabs">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dbe5ee" stroke-width="2"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg>
+      <span class="tb" style="margin-left:14px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Desk</span>
+      <span class="tb" id="tabTask"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg><span id="tabTaskLabel">Choose your educat...</span></span>
+      <span class="tb" id="tabCareer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Content Marketing ...<span class="x">&times;</span></span>
+      <span class="tb" id="tabPlan"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg>Content Marketing ...<span class="x">&times;</span></span>
+      <span class="plus">+</span>
+    </div>
+    <div class="wsbody">
+      <!-- A: career panel -->
+      <div class="pane" id="paneCareer"><div class="scroller">
+        <div class="ccard">
+          <span class="av">CM</span>
+          <div>
+            <div class="eyebrow">CAREER</div>
+            <h3 class="serif">Content Marketing Manager</h3>
+            <p>A Content Marketing Manager is a strategic professional who develops and executes content strategies to attract, engage, and retain customers. This role sits at the intersection of marketing, storytelling, and data analysis, making it perfect for creative minds who also love diving into metrics and performance data.</p>
+            <div class="btns"><span style="border:1px solid #8a2a5a;background:#2a1a2c;color:var(--pink)">Saved <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg></span><span style="border:1px solid var(--line2);color:#fff">View full career page <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></span></div>
+          </div>
+          <svg style="position:absolute;right:28px;top:26px" width="15" height="15" viewBox="0 0 24 24" fill="var(--cyan2)"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>
+        </div>
+        <div class="sec" style="margin-top:44px">BY THE NUMBERS</div>
+        <div class="nums">
+          <div><small>$&nbsp; TYPICAL PAY</small><b>$166,790 <em>/ yr</em></b></div>
+          <div><small>EDUCATION TO START</small><b class="serif" style="font-size:18px">Bachelor's degree</b></div>
+          <div><small>FUTURE DEMAND</small><b>+6.6% <em>by 2034</em></b></div>
+          <div><small>PEOPLE IN THIS JOB</small><b>395K</b></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--dim);text-align:right;margin-top:16px">Figures shown for <b style="color:var(--soft);font-weight:600">Marketing Managers</b> &nbsp;&nbsp; closest of 3 O*NET occupations &nbsp;&nbsp;<span style="color:#fff">See all 3 &#8964;</span></div>
+        <div class="sec" style="margin-top:40px">THE WORK</div>
+        <div style="display:flex;justify-content:space-between;margin-top:18px"><span class="sec">WATCH · DAY IN THE LIFE</span><span style="color:var(--cyan2);font-size:13.5px">See all &rarr;</span></div>
+        <div style="font-size:14.5px;margin-top:8px;color:var(--soft)">Short, real clips from people doing this job today.</div>
+        <div class="clips"><img src="img/clip-1.png" alt=""><img src="img/clip-2.png" alt=""><img src="img/clip-3.png" alt=""><img src="img/clip-4.png" alt=""><img src="img/clip-5-edge.png" alt="" style="width:45px;object-fit:cover;object-position:left"></div>
+        <div class="dayrow">
+          <div><div class="sec">A DAY, HOUR BY HOUR</div>
+            <div class="hour"><i>08:30</i><div><b>Metrics check</b><span>Pull last week's analytics — spot what's climbing, what's flopping.</span></div></div>
+            <div class="hour"><i>09:00</i><div><b>Team standup</b><span>Writers and designers share blockers; calendar gaps get flagged fast.</span></div></div></div>
+          <div><div class="sec">THINGS YOU DO</div>
+            <ul class="things"><li>Build a content strategy that maps stories to business goals.</li><li>Assign, edit, and publish blogs, videos, and social posts.</li><li>Research keywords to make content show up in Google searches.</li></ul></div>
+        </div>
+      </div></div>
+
+      <!-- B: education pathway -->
+      <div class="pane" id="panePath"><div class="scroller" id="pathScroll">
+        <div class="wsh">Choose your education pathway</div>
+        <p class="wsp">Education is just the first step — and there's no single right way in. Pick any routes worth considering; the most common ones are featured, with other real options below. Not sure yet? Leave it blank.</p>
+        <div class="take pin"><small><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3 11.8 8.2 17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8z"/></svg>ORCHIE'S TAKE</small><p>Most Content Marketing Managers get in one of two ways — a bachelor's degree is by far the dominant path, though a growing number break in through bootcamps, certifications, or self-built portfolios.</p></div>
+        <div class="routes">
+          <div class="route pin">
+            <div class="hd"><h4>4-Year College</h4><span class="tag">MOST COMMON</span></div>
+            <div class="sub">Bachelor's degree</div>
+            <div class="desc">The default route — a bachelor's in marketing, communications, or English gives you the strategic and writing foundations that hiring managers at most companies expect.</div>
+            <div class="meta"><div>COST<b class="dots">●●●●</b></div><div>TIME<b>4–5 yrs</b></div><div>LEADS TO ROLE<b class="direct">● Direct</b></div></div>
+            <ul class="bul">
+              <li class="pro">Aligns directly with the ~56% of Marketing Managers and ~80% of Editors who hold a bachelor's — the credential employers screen for first</li>
+              <li class="pro">Internship pipelines built into most marketing programs give you real portfolio pieces before graduation</li>
+              <li class="pro">Broad exposure to analytics, brand strategy, and copywriting mirrors the full scope of a content marketing role</li>
+              <li class="pro">Opens doors to both agency and in-house roles at larger employers who filter by degree</li>
+              <li class="con">Higher upfront cost and time commitment compared to shorter routes</li>
+              <li class="con">Curriculum can lag behind fast-moving content channels like SEO, video, and AI-assisted writing</li>
+              <li class="con">A degree alone won't substitute for a strong content portfolio — you still need to build one</li>
+            </ul>
+            <div class="pick" style="margin-top:24px">Select this route</div>
+          </div>
+          <div class="route pin" id="bootCard">
+            <div class="hd"><h4>Bootcamp</h4><span class="tag">COMMON</span></div>
+            <div class="sub">Intensive program</div>
+            <div class="desc">Focused content marketing, SEO, or digital marketing certifications (HubSpot, Google, Coursera) can fast-track you into junior roles and signal up-to-date platform skills.</div>
+            <div class="meta"><div>COST<b class="dots">●●<i>●●</i></b></div><div>TIME<b>3–12 mo</b></div><div>LEADS TO ROLE<b class="direct">● Direct</b></div></div>
+            <ul class="bul">
+              <li class="pro">Certifications like HubSpot Content Marketing or Google Analytics are widely recognized and directly relevant to day-to-day content manager work</li>
+              <li class="pro">Much faster and cheaper than a degree — lets career-changers pivot without starting over</li>
+              <li class="pro">Hands-on projects during the program become immediate portfolio pieces</li>
+              <li class="pro">Pairs well with existing experience in adjacent fields like journalism, PR, or sales</li>
+              <li class="con">Rarely sufficient on its own for manager-level roles at larger companies that still filter by degree</li>
+              <li class="con">Quality varies widely — some certifications carry little weight without a portfolio to back them up</li>
+              <li class="con">May land you in a specialist (writer/SEO) role first, requiring additional time to reach manager level</li>
+            </ul>
+            <div class="pick" id="bootPick" style="margin-top:24px">Select this route</div>
+          </div>
+          <div class="route pin">
+            <div class="hd"><h4>Self-Taught</h4><span class="tag">COMMON</span></div>
+            <div class="sub">Self-directed</div>
+            <div class="desc">Building a public content portfolio — a blog, newsletter, or social channel with measurable growth — can demonstrate content marketing ability more convincingly than credentials alone.</div>
+            <div class="meta"><div>COST<b class="dots">●<i>●●●</i></b></div><div>TIME<b>Varies</b></div><div>LEADS TO ROLE<b class="direct">● Direct</b></div></div>
+            <ul class="bul">
+              <li class="pro">A portfolio showing real audience growth or lead generation speaks directly to what content marketing managers are hired to do</li>
+              <li class="pro">Zero formal cost — free tools, platforms, and communities make self-education accessible</li>
+              <li class="pro">Freelance or contract work built while self-teaching can substitute for traditional work history</li>
+              <li class="con">Without a degree or recognized credential, getting past automated applicant filters at larger employers is harder</li>
+              <li class="con">Self-directed learning requires strong discipline and a clear curriculum you design yourself</li>
+              <li class="con">Manager-level roles typically require demonstrated team leadership, which is harder to show without an employer context</li>
+            </ul>
+            <div class="pick" style="margin-top:24px">Select this route</div>
+          </div>
+        </div>
+        <div class="other">Other real routes in · less common, but they work</div>
+        <div class="orow"><b>Straight to Work</b>Less common <span class="paid">paid</span> Varies <span class="ind">Indirect</span> &#8964;</div>
+        <div class="orow"><b>2-Year College</b>Less common <span class="dots">●●<i>●●</i></span> 2 yrs <span class="step">Stepping stone</span> &#8964;</div>
+        <div class="orow"><b>Trade School</b>Rare <span class="dots">●●<i>●●</i></span> 6–24 mo <span class="ind">Indirect</span> &#8964;</div>
+        <div class="orow"><b>Military</b>Rare <span class="paid">paid</span> 4–6 yrs <span class="ind">Indirect</span> &#8964;</div>
+        <div class="orow"><b>Apprenticeship</b>Rare <span class="paid">paid</span> 1–3 yrs <span class="dir">Direct</span> &#8964;</div>
+        <div style="height:120px"></div>
+      </div>
+      <div class="foot" id="footPath"><span id="footPathText">Select a pathway to continue</span><span class="btn" id="footPathBtn">I haven't decided yet</span></div>
+      </div>
+
+      <!-- C: questions -->
+      <div class="pane" id="paneQ"><div class="scroller q">
+        <div class="wsh">What matters for your content marketing path?</div>
+        <h5 style="margin-top:22px">Where you're at</h5><div class="qs">This shapes how concrete your steps should be.</div><div class="qq">How ready are you to move on this?</div>
+        <div class="chips"><span class="chip">Still exploring</span><span class="chip">Leaning toward it</span><span class="chip" data-pick="0"><span class="ck">&#10003;</span>Pretty decided</span></div>
+        <h5 style="margin-top:37px">What draws you to content?</h5><div class="qs">What's the work you actually want to be doing?</div><div class="qq">What appeals to you most about content marketing?</div>
+        <div class="chips"><span class="chip" data-pick="1"><span class="ck">&#10003;</span>Writing &amp; storytelling</span><span class="chip">Data &amp; analytics</span><span class="chip" data-pick="2"><span class="ck">&#10003;</span>Strategy &amp; planning</span><span class="chip">Seeing ideas come to life</span><span class="chip">Building audience</span><span class="chip oth">Other...</span></div>
+        <h5 style="margin-top:37px">What might get in the way?</h5><div class="qs">What obstacles do you want to plan around?</div><div class="qq">What concerns you most about becoming a content marketer?</div>
+        <div class="chips"><span class="chip">Not sure I have the right skills yet</span><span class="chip" data-pick="3"><span class="ck">&#10003;</span>Cost of training or education</span><span class="chip">Time to get there</span><span class="chip" data-pick="4"><span class="ck">&#10003;</span>Competition for jobs</span><span class="chip" data-pick="5"><span class="ck">&#10003;</span>Need to build a portfolio first</span><span class="chip oth">Other...</span></div>
+        <h5 style="margin-top:37px">Any hard boundaries?</h5><div class="qs">Things you need this plan to respect.</div><div class="qq">Do you have any limits on time or location?</div>
+        <div class="chips"><span class="chip">Needs to be quick (under 1 year)</span><span class="chip">Need to stay near home</span><span class="chip">Can't spend much money</span><span class="chip" data-pick="6"><span class="ck">&#10003;</span>Need to work while learning</span><span class="chip oth">Other...</span></div>
+        <h5 style="margin-top:37px">What kind of work do you want?</h5><div class="qs">The day-to-day shape of your career.</div><div class="qq">Picture yourself a few years in — what's true about your work?</div>
+        <div class="chips"><span class="chip" data-pick="7"><span class="ck">&#10003;</span>Mostly remote or flexible</span><span class="chip" data-pick="8"><span class="ck">&#10003;</span>Creative projects I own</span><span class="chip">Collaborating with a team</span><span class="chip">Seeing direct results fast</span><span class="chip">Learning new tools constantly</span><span class="chip oth">Other...</span></div>
+      </div>
+      <div class="foot"><span></span><span class="btn" id="submitBtn">Submit answers</span></div>
+      </div>
+
+      <!-- D: action plan -->
+      <div class="pane" id="panePlan"><div class="scroller" id="planScroll">
+        <div class="pcard">
+          <div class="phead pin"><span class="av">CM</span>Content Marketing Manager <span style="color:var(--muted)">&#8599;</span><span class="draft">Draft &#8964;</span><span style="color:var(--dim);font-weight:400;margin-left:4px">&#9432;</span></div>
+          <div class="ptitle serif pin">Content Marketing Manager — bootcamp route</div>
+          <div class="pin"><span class="bpill">Bootcamp</span></div>
+          <div class="plab pin">DESCRIPTION</div>
+          <p class="pdesc pin">Get certified in content marketing through a bootcamp or focused certification program while working, and build a competitive portfolio that shows strategic thinking alongside strong writing.</p>
+          <div class="plab pin">DIMENSIONS &#9432;</div>
+          <div class="dims">
+            <div class="dim pin" style="--dc:#33c2f0"><span class="k">OUTCOME</span>Complete a content marketing certification and have 2–3 published portfolio pieces that demonstrate strategic thinking, not just writing skills.<span class="star">&#9733;</span></div>
+            <div class="dim pin" style="--dc:#ff4fa3"><span class="k">MOTIVATION</span>Build a career where you craft strategy and tell stories through content, with the flexibility to work remotely and own creative projects.</div>
+            <div class="dim pin" style="--dc:#3b82f6"><span class="k">CHALLENGE</span>Stand out in a competitive market — employers want to see real work before they hire. Portfolio is non-negotiable.</div>
+          </div>
+          <div class="more pin">&#8964; Show 2 more</div>
+          <div class="prog pin"></div>
+          <div class="pfoot pin">0/6 done · updated Nov 17, 2026</div>
+        </div>
+        <div class="rtabs pin"><span class="on">Roadmap</span><span>Activity</span></div>
+        <div class="pin"><span class="addstep">+ &nbsp;Add a step</span></div>
+        <div class="tsrow pin"><div class="tseg"><span class="on">Timeline</span><span>Status</span></div><span class="wrapped"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10 10 0 0 1 12 5c7 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3 7 10 7a10 10 0 0 0 5.4-1.6"/></svg>Wrapped up</span></div>
+        <div class="glab" id="lab1">THIS MONTH<i>2</i></div>
+        <div class="scard" data-step="0"><span class="ring"></span><b>Research 3–5 content marketing certifications</b><div class="d">Compare HubSpot Academy, Google Analytics Certification, Coursera content marketing courses, and similar programs. Look at cost, time…</div><span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Dec 1</span><div class="sub"><span>+ Add sub-step</span><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+        <div class="scard" data-step="1"><span class="ring"></span><b>Enroll in a bootcamp or certification program</b><div class="d">Pick the program that fits your budget and schedule best. If possible, choose self-paced so you can study evenings/weekends around wor…</div><span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Dec 15</span><div class="sub"><span>+ Add sub-step</span><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+        <div class="glab" id="lab2" style="margin-top:24px">LATER<i>4</i></div>
+        <div class="scard" data-step="2"><span class="ring"></span><b>Create your first portfolio piece</b><div class="d">Pick one: a blog post analyzing a brand's content strategy, a case study of a successful campaign, or a content trend deep-dive. Write 1,00…</div><span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Jan 15</span><div class="sub"><span>+ Add sub-step</span><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+        <div class="scard" data-step="3"><span class="ring"></span><b>Complete your certification</b><div class="d">Finish all coursework and pass the final exam or project. Earn the credential and add it to your LinkedIn profile immediately.</div><span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Feb 28</span><div class="sub"><span>+ Add sub-step</span><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+        <div class="scard" data-step="4"><span class="ring"></span><b>Build 2 more portfolio pieces</b><div class="d">Create a second and third piece. Diversify — if the first was strategic analysis, do a how-to guide or SEO-optimized article, then maybe a c…</div><span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Mar 31</span><div class="sub"><span>+ Add sub-step</span><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+        <div class="scard" data-step="5"><span class="ring"></span><b>Start networking and applying</b><div class="d">Join a content marketing community (Orchard's platform, Content Marketing Institute, or a local meetup). Connect with 10–15 marketing …</div><span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Apr 15</span><div class="sub"><span>+ Add sub-step</span><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+        <div style="height:200px"></div>
+      </div></div>
+    </div>
+  </section>
+
+  <div class="ripple" id="ripple"></div>
+  <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.3L9 19.5z" fill="#fff" stroke="#08121d" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+  const LOOP = 25.5;
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (x) => { x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2; };
+  const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const span = (t, a, b) => clamp((t - a) / (b - a));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const $ = (id) => document.getElementById(id);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const stage = $('stage');
+
+  // Key moments (seconds)
+  const SEND = 2.15, SENT = 2.2, SEL = 8.2, MAP = 9.1, Q0 = 10.6, QGAP = 0.3, SUB = 14.1;
+  const ROAD0 = 16.0, ROADGAP = 0.55;
+
+  // Streaming text: split into word units once; .unit elements (mentions) count as one word.
+  function prep(el) {
+    const units = [];
+    (function walk(node) {
+      [...node.childNodes].forEach((c) => {
+        if (c.nodeType === 3) {
+          const parts = c.textContent.split(/(\s+)/);
+          const frag = document.createDocumentFragment();
+          parts.forEach((p) => { if (!p) return; if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(p)); else { const s = document.createElement('span'); s.textContent = p; units.push(s); frag.appendChild(s); } });
+          node.replaceChild(frag, c);
+        } else if (c.classList && c.classList.contains('unit')) units.push(c);
+        else if (c.nodeType === 1) walk(c);
+      });
+    })(el);
+    return units;
+  }
+  const streams = new Map($$('.stream').map((el) => [el, prep(el)]));
+  function reveal(el, k) {
+    const u = streams.get(el); const n = Math.round(u.length * clamp(k));
+    u.forEach((s, i) => { s.style.visibility = i < n ? 'visible' : 'hidden'; });
+    el.style.visibility = k > 0 ? 'visible' : 'hidden';
+  }
+  function show(el, k, dy = 8) { el.style.opacity = k; el.style.transform = k < 1 ? `translateY(${(1 - k) * dy}px)` : ''; }
+  function disp(el, on) { el.style.display = on ? '' : 'none'; }
+
+  // Positions in stage coordinates, measured with the camera off.
+  function center(el, dx = 0, dy = 0) {
+    const r = el.getBoundingClientRect();
+    return [r.left + r.width / 2 + dx, r.top + r.height / 2 + dy];
+  }
+  const picks = [];
+  $$('[data-pick]').forEach((c) => { picks[+c.dataset.pick] = c; });
+
+  function setT(t) {
+    t = Math.max(0, Math.min(LOOP, t));
+    stage.style.transform = 'none';
+
+    // ---------- Chat ----------
+    // A: typing in the composer
+    const cmd = '/plan', men = '@Content Marketing Manager';
+    const typedOn = t < SENT;
+    disp($('typed'), typedOn);
+    $('composer').classList.toggle('focus', typedOn);
+    const c1 = Math.round(cmd.length * span(t, 0.45, 0.75)), c2 = Math.round(men.length * span(t, 0.95, 1.75));
+    $('tcmd').textContent = cmd.slice(0, c1); $('tmen').textContent = men.slice(0, c2);
+    const chipStyle = (el, on, kind) => { el.className = on ? kind : ''; el.style.display = el.textContent ? '' : 'none'; };
+    chipStyle($('tcmd'), t >= 0.8, 'cmdchip'); chipStyle($('tmen'), t >= 1.8, 'mention');
+    $('caret').style.opacity = Math.floor(t * 2.5) % 2 === 0 || (t > 0.4 && t < 1.8) ? 1 : 0;
+    $('ph').textContent = t < SENT ? '' : t < 15.2 ? 'Answer Orchie’s questions in the workspace to continue...' : '/ for commands and @ to mention a saved career, college or action plan item';
+    $('send').style.background = typedOn ? 'var(--cyan2)' : '#1a4d63';
+    $('send').style.color = typedOn ? '#04202d' : '#0b2433';
+    $('hint').style.opacity = ease(span(t, SENT, SENT + 0.3));
+
+    show($('desk'), 1 - ease(span(t, SENT, SENT + 0.25)), -6);
+    show($('bubble'), easeOut(span(t, SENT + 0.05, SENT + 0.35)));
+    show($('steps'), easeOut(span(t, 2.5, 2.7)));
+    reveal($('msg1'), span(t, 2.6, 3.4));
+    // B -> C -> D: the task card turns into an "Answered" row once its step is done
+    disp($('card1'), t < MAP + 0.1); disp($('row1'), t >= MAP + 0.1);
+    show($('card1'), easeOut(span(t, 3.45, 3.75)));
+    $('card1').classList.toggle('live', t < MAP + 0.1);
+    disp($('card2'), t >= MAP + 0.1 && t < SUB + 0.1); disp($('row2'), t >= SUB + 0.1);
+    show($('card2'), easeOut(span(t, MAP + 0.25, MAP + 0.55)));
+    $('card2').classList.toggle('live', t < SUB + 0.1);
+    reveal($('msg2'), span(t, 14.3, 15.1));
+    disp($('apcard'), t >= 15.1); show($('apcard'), easeOut(span(t, 15.15, 15.45)));
+    reveal($('msg3'), span(t, 15.45, 15.75));
+    show($('msg3b'), easeOut(span(t, 15.8, 15.95)), 4); $('msg3b').style.visibility = t >= 15.8 ? 'visible' : 'hidden';
+    $$('#road li').forEach((li, i) => reveal(li, span(t, ROAD0 + i * ROADGAP, ROAD0 + i * ROADGAP + 0.5)));
+    reveal($('msg4'), span(t, 19.4, 19.9));
+    $('thread').style.transform = `translateY(${-15 * ease(span(t, 16.6, 17.2))}px)`;
+
+    // ---------- Workspace ----------
+    const inPath = ease(span(t, 3.65, 3.95)), outPath = ease(span(t, MAP + 0.1, MAP + 0.35));
+    const inQ = ease(span(t, MAP + 0.2, MAP + 0.5)), outQ = ease(span(t, SUB + 0.1, SUB + 0.35));
+    const inPlan = ease(span(t, 15.15, 15.45));
+    $('paneCareer').style.opacity = 1 - inPath;
+    $('panePath').style.opacity = inPath * (1 - outPath);
+    $('paneQ').style.opacity = inQ * (1 - outQ);
+    $('panePlan').style.opacity = inPlan;
+    // Tabs: career tab first; the task tab opens in B and C; the plan tab opens in D
+    disp($('tabTask'), t >= 3.6 && t < 15.15);
+    $('tabTask').classList.toggle('on', true);
+    $('tabTaskLabel').textContent = t < MAP + 0.1 ? 'Choose your educat...' : 'What matters for y...';
+    $('tabCareer').classList.toggle('on', t < 3.6);
+    disp($('tabPlan'), t >= 15.15); $('tabPlan').classList.add('on');
+    // tab order: task tab before the career tab, plan tab after it
+    // B: cards land, the pane scrolls down through the routes and back up
+    $$('#panePath .pin').forEach((el, i) => show(el, easeOut(span(t, 3.8 + i * 0.12, 4.15 + i * 0.12)), 14));
+    const down = ease(span(t, 4.9, 5.9)), up = ease(span(t, 6.7, 7.5));
+    $('pathScroll').style.transform = `translateY(${-806 * down * (1 - up)}px)`;
+    const picked = t >= SEL;
+    $('bootCard').classList.toggle('sel', picked);
+    $('bootPick').className = picked ? 'pick on' : 'pick';
+    $('bootPick').innerHTML = picked ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Selected' : 'Select this route';
+    $('footPathText').textContent = picked ? '1 selected' : 'Select a pathway to continue';
+    $('footPathBtn').innerHTML = picked ? 'Map my journey &rarr;' : 'I haven’t decided yet';
+    // C: answers get picked one by one
+    picks.forEach((c, i) => c.classList.toggle('on', t >= Q0 + i * QGAP));
+    // D: plan header lands, then each roadmap step lands as its line streams in chat; the pane scrolls to the roadmap
+    $$('#panePlan .pin').forEach((el, i) => show(el, easeOut(span(t, 15.25 + i * 0.05, 15.6 + i * 0.05)), 10));
+    $$('#panePlan .glab').forEach((el, i) => show(el, easeOut(span(t, ROAD0 + (i ? 2 : 0) * ROADGAP, ROAD0 + (i ? 2 : 0) * ROADGAP + 0.3)), 10));
+    $$('#panePlan .scard').forEach((el, i) => show(el, easeOut(span(t, ROAD0 + i * ROADGAP + 0.2, ROAD0 + i * ROADGAP + 0.6)), 16));
+    $('planScroll').style.transform = `translateY(${-699 * ease(span(t, 16.9, 17.9))}px)`;
+
+    // ---------- Cursor ----------
+    const P = {
+      start: [640, 760], send: center($('send'), 2, 2), restB: [1745, 640],
+      boot: center($('bootPick'), 4, 2), map: center($('footPathBtn'), 4, 2),
+      submit: center($('submitBtn'), 4, 2), restD: [1012, 990],
+    };
+    const chipAt = (i) => center(picks[i], 6, 2);
+    // [time, point]
+    const path = [[0, P.start], [1.3, P.start], [2.0, P.send], [2.5, P.send], [3.6, P.restB], [7.55, P.restB], [8.05, P.boot],
+      [8.45, P.boot], [8.95, P.map], [9.6, P.map], [Q0 - 0.1, chipAt(0)]];
+    for (let i = 1; i < picks.length; i++) path.push([Q0 + (i - 1) * QGAP + 0.08, chipAt(i - 1)], [Q0 + i * QGAP - 0.04, chipAt(i)]);
+    const qLast = Q0 + (picks.length - 1) * QGAP;
+    path.push([qLast + 0.6, chipAt(picks.length - 1)], [13.95, P.submit], [SUB + 0.3, P.submit], [15.2, P.restD], [LOOP, P.restD]);
+    let cx = path[0][1][0], cy = path[0][1][1];
+    for (let i = 0; i < path.length - 1; i++) {
+      const [t0, a] = path[i], [t1, b] = path[i + 1];
+      if (t <= t1) { const k = ease(span(t, t0, t1)); cx = lerp(a[0], b[0], k); cy = lerp(a[1], b[1], k); break; }
+      if (i === path.length - 2) { cx = b[0]; cy = b[1]; }
+    }
+    const clicks = [SEND, SEL, MAP, ...picks.map((_, i) => Q0 + i * QGAP), SUB];
+    let p = 0, rip = null;
+    clicks.forEach((c) => {
+      const k = span(t, c - 0.08, c + 0.1); if (k > 0 && k < 1) p = Math.max(p, Math.sin(k * Math.PI));
+      const r = span(t, c, c + 0.45); if (r > 0 && r < 1) rip = r;
+    });
+    $('cursor').style.transform = `translate(${cx - 4}px, ${cy - 2}px) scale(${1 - p * 0.15})`;
+    $('ripple').style.opacity = rip !== null ? (1 - rip) * 0.9 : 0;
+    if (rip !== null) $('ripple').style.transform = `translate(${cx - 17}px, ${cy - 17}px) scale(${0.4 + rip})`;
+
+    // ---------- Camera ----------
+    // A: start in close on the composer, pull back as the message sends.
+    // C: 2x on the questions, following the cursor down the answers.
+    // D: 2x on the roadmap, panning from This month down to Later, then back out.
+    let s = 1, ox = 0, oy = 0;
+    const a0 = 1 - ease(span(t, SENT, SENT + 0.9));
+    if (a0 > 0) { s = 1 + 0.32 * a0; ox = 0; oy = 1200; }
+    const q = ease(span(t, 9.7, 10.4)) * (1 - ease(span(t, qLast + 0.25, qLast + 0.85)));
+    if (q > 0) { s = 1 + q; ox = 1990; const top = Math.max(150, Math.min(560, cy - 300)); oy = 2 * top; }
+    const r = ease(span(t, 20.0, 21.0)) * (1 - ease(span(t, 23.6, 24.6)));
+    if (r > 0) { s = 1 + r; ox = 1990; const top = lerp(105, 515, ease(span(t, 21.2, 23.2))); oy = 2 * top; }
+    stage.style.transformOrigin = `${ox}px ${oy}px`;
+    stage.style.transform = s === 1 ? 'none' : `scale(${s})`;
+  }
+  window.setT = setT;
+  window.LOOP = LOOP;
+
+  if (!location.search.includes('static')) {
+    const start = performance.now();
+    const tick = (now) => { setT(((now - start) / 1000) % LOOP); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  } else {
+    const m = location.search.match(/[?&]t=([\d.]+)/);
+    setT(m ? +m[1] : 0);
+    document.fonts.ready.then(() => setT(m ? +m[1] : 0));
+  }
+</script>
+</body>
+</html>
